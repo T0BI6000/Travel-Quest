@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Quest: Learn & Explore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --dark: #0e0b07;
+      --dark2: #1a1510;
+      --card: #231c10;
+      --card2: #2d2416;
+      --gold: #d4a847;
+      --gold2: #e8c96a;
+      --gold-dim: #7a5e20;
+      --gold-bg: rgba(212, 168, 71, 0.08);
+      --cream: #f0e8d4;
+      --parchment: #c8b888;
+      --green: #1a4a28;
+      --green-lit: #4ade80;
+      --red: #5a1515;
+      --red-lit: #f0a0a0;
+      --grey: #6a5e48;
+      --grey-dim: #38301e;
+      --white: #ffffff;
+      --radius: 8px;
+      --transition: 0.2s ease;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--dark);
+      color: var(--cream);
+      font-family: 'Crimson Pro', Georgia, serif;
+      overflow: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 168, 71, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 168, 71, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GOLD BARS ── */
+    body::after {
+      content: '';
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 0 12px rgba(212, 168, 71, 0.3);
+    }
+
+    #bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      z-index: 100;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+      box-shadow: 0 0 12px rgba(212, 168, 71, 0.3);
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      display: none;
+      position: fixed;
+      inset: 3px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      overflow: auto;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ── TYPOGRAPHY ── */
+    .title-font {
+      font-family: 'Cinzel', serif;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+
+    h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 0.4rem;
+    }
+
+    .body-text {
+      font-size: 1rem;
+      color: var(--parchment);
+      line-height: 1.75;
+    }
+
+    .small {
+      font-size: 0.82rem;
+      color: var(--grey);
+      letter-spacing: 0.06em;
+    }
+
+    .divider {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      margin: 0.8rem auto;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      padding: 0.7rem 1.8rem;
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(212, 168, 71, 0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn:hover {
+      background: var(--gold);
+      color: var(--dark);
+      box-shadow: 0 0 24px rgba(212, 168, 71, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn:hover::before {
+      opacity: 1;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 0 12px rgba(212, 168, 71, 0.2);
+    }
+
+    .btn-primary {
+      background: rgba(212, 168, 71, 0.12);
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(212, 168, 71, 0.1);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: MENU
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-menu {
+      text-align: center;
+      gap: 0;
+    }
+
+    .compass-wrap {
+      font-size: 3.6rem;
+      animation: compassSpin 20s linear infinite, floatBob 4s ease-in-out infinite;
+      display: inline-block;
+      margin-bottom: 0.6rem;
+      filter: drop-shadow(0 0 20px rgba(212, 168, 71, 0.5));
+    }
+
+    @keyframes compassSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes floatBob {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    #s-menu h1 {
+      margin-bottom: 0.3rem;
+      text-shadow: 0 0 30px rgba(212, 168, 71, 0.3);
+    }
+
+    .menu-desc {
+      max-width: 480px;
+      font-size: 1.05rem;
+      color: var(--parchment);
+      line-height: 1.7;
+      margin: 0.8rem auto 1.8rem;
+    }
+
+    .menu-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      align-items: center;
+    }
+
+    .menu-btns .btn {
+      width: 220px;
+    }
+
+    .menu-progress {
+      margin-top: 1.4rem;
+      font-size: 0.8rem;
+      color: var(--grey);
+      letter-spacing: 0.1em;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: INSTRUCTIONS
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-instructions {
+      gap: 0.5rem;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      max-width: 680px;
+      width: 100%;
+      margin: 1rem 0 1.4rem;
+    }
+
+    .how-item {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+
+    .how-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .how-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.2rem;
+    }
+
+    .how-desc {
+      font-size: 0.9rem;
+      color: var(--parchment);
+      line-height: 1.5;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: GLOBE MAP
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-map {
+      padding: 0 !important;
+      overflow: hidden !important;
+      justify-content: flex-start !important;
+      width: 100%;
+      height: 100%;
+    }
+
+    #globe-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      display: block;
+      z-index: 5;
+    }
+
+    #globe-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* map legend */
+    #globe-legend {
+      position: absolute;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(14, 11, 7, 0.85);
+      border: 1px solid var(--gold-dim);
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius);
+      z-index: 20;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.9rem;
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-color.done {
+      background: var(--green-lit);
+      box-shadow: 0 0 8px var(--green-lit);
+    }
+
+    .legend-color.current {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .legend-color.future {
+      background: #666666;
+    }
+
+    /* top bar */
+    #globe-topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1.4rem;
+      background: linear-gradient(to bottom, rgba(14, 11, 7, 0.95), transparent);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #globe-topbar h2 {
+      pointer-events: none;
+      font-size: 1.2rem;
+    }
+
+    #globe-back-btn {
+      pointer-events: all;
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      padding: 0.45rem 1.1rem;
+      background: rgba(14, 11, 7, 0.85);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      cursor: pointer;
+      border-radius: 3px;
+      transition: all 0.2s;
+    }
+
+    #globe-back-btn:hover {
+      background: var(--gold);
+      color: var(--dark);
+    }
+
+    /* hint */
+    #globe-hint {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--cream);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 20;
+      pointer-events: none;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      border: 1px solid var(--gold-dim);
+      animation: fadeHint 5s ease forwards;
+    }
+
+    @keyframes fadeHint {
+
+      0%,
+      80% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    /* pin tooltip */
+    #globe-tooltip {
+      position: absolute;
+      background: rgba(14, 11, 7, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 0.8rem 1.1rem;
+      pointer-events: none;
+      z-index: 30;
+      display: none;
+      max-width: 220px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 1px rgba(212, 168, 71, 0.3);
+      transform: translate(-50%, -120%);
+      animation: tooltipIn 0.2s ease;
+    }
+
+    @keyframes tooltipIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -110%) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, -120%) scale(1);
+      }
+    }
+
+    #globe-tooltip .tt-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    #globe-tooltip .tt-country {
+      font-size: 0.75rem;
+      color: var(--parchment);
+      margin-bottom: 0.5rem;
+    }
+
+    #globe-tooltip .tt-status {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    #globe-tooltip .tt-status.done {
+      color: var(--green-lit);
+    }
+
+    #globe-tooltip .tt-status.current {
+      color: var(--gold);
+    }
+
+    #globe-tooltip .tt-status.future {
+      color: #aaaaaa;
+    }
+
+    #globe-tooltip .tt-btn {
+      pointer-events: all;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.9rem;
+      border: 1.5px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      cursor: pointer;
+      border-radius: 3px;
+      transition: all 0.15s;
+      width: 100%;
+    }
+
+    #globe-tooltip .tt-btn:hover {
+      background: var(--gold);
+      color: var(--dark);
+    }
+
+    #globe-tooltip .tt-btn:disabled {
+      border-color: var(--grey);
+      color: var(--grey);
+      cursor: default;
+    }
+
+    #globe-tooltip .tt-btn:disabled:hover {
+      background: transparent;
+      color: var(--grey);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: ARRIVAL
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-arrival {
+      gap: 0;
+      padding: 0.5rem;
+    }
+
+    .arrival-photo-wrap {
+      position: relative;
+      width: min(560px, 95vw);
+      height: 300px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--gold-dim);
+      flex-shrink: 0;
+    }
+
+    .arrival-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .arrival-photo-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      padding: 1.8rem 1.2rem 0.9rem;
+    }
+
+    .arrival-photo-overlay h2 {
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .arrival-photo-overlay .small {
+      color: var(--parchment);
+      opacity: 0.8;
+    }
+
+    .arrival-dest-num {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--grey);
+      margin: 0.8rem 0 0.2rem;
+      text-transform: uppercase;
+    }
+
+    .arrival-intro {
+      max-width: 560px;
+      text-align: center;
+      font-size: 1rem;
+      color: var(--parchment);
+      line-height: 1.7;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .arrival-action-btns {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: FACTS
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-facts {
+      flex-direction: row !important;
+      align-items: stretch;
+      padding: 0;
+      gap: 0;
+      justify-content: flex-start;
+    }
+
+    .facts-photo-col {
+      width: 42%;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .facts-photo-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .facts-photo-col::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 70%, var(--dark) 100%),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent 30%);
+      pointer-events: none;
+    }
+
+    .facts-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 2.2rem 1.5rem 1.8rem;
+      overflow: hidden;
+    }
+
+    .facts-header {
+      margin-bottom: 0.8rem;
+    }
+
+    .facts-sep {
+      border: none;
+      border-top: 1px solid var(--gold-dim);
+      margin: 0.6rem 0 1rem;
+    }
+
+    .fact-number-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: var(--gold-dim);
+      border-radius: 4px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--dark);
+      flex-shrink: 0;
+    }
+
+    .fact-number-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .fact-of {
+      font-size: 0.82rem;
+      color: var(--grey);
+    }
+
+    .fact-card {
+      background: linear-gradient(135deg, var(--card), rgba(45, 36, 22, 0.8));
+      border: 1px solid var(--gold-dim);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--cream);
+      min-height: 0;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.3s;
+    }
+
+    .fact-card:hover {
+      border-color: var(--gold);
+    }
+
+    /* progress dots */
+    .fact-dots {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.9rem 0 0.3rem;
+    }
+
+    .fact-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--grey-dim);
+      border: 1.5px solid var(--grey);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .fact-dot.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.2);
+    }
+
+    .fact-dot.visited {
+      background: var(--gold-dim);
+      border-color: var(--gold-dim);
+    }
+
+    /* progress bar */
+    .fact-progress-bar {
+      height: 3px;
+      background: var(--grey-dim);
+      border-radius: 2px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .fact-progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .fact-nav {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .fact-hint {
+      font-size: 0.75rem;
+      color: var(--grey-dim);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: QUIZ
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-quiz {
+      flex-direction: row !important;
+      align-items: stretch;
+      padding: 0;
+      gap: 0;
+      justify-content: flex-start;
+    }
+
+    .quiz-photo-col {
+      width: 28%;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-photo-col img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .quiz-photo-col::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent 70%, var(--dark) 100%);
+      pointer-events: none;
+    }
+
+    /* label on photo */
+    .quiz-photo-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+      padding: 2rem 0.8rem 0.7rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .quiz-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1.8rem 2rem 1.5rem 1.6rem;
+      overflow: hidden;
+    }
+
+    .quiz-header {
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-q-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .quiz-q-num {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      color: var(--grey);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* progress pips */
+    .quiz-pips {
+      display: flex;
+      gap: 0.5rem;
+      margin: 0.5rem 0 0.8rem;
+    }
+
+    .quiz-pip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--grey-dim);
+      border: 2px solid var(--grey);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: transparent;
+    }
+
+    .quiz-pip.done {
+      background: var(--green);
+      border-color: var(--green-lit);
+      color: var(--green-lit);
+    }
+
+    .quiz-pip.current {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .quiz-sep {
+      border: none;
+      border-top: 1px solid var(--gold-dim);
+      margin-bottom: 0.8rem;
+    }
+
+    .quiz-question {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      font-weight: 400;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      color: var(--cream);
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .choice-btn::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--gold);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .choice-btn:hover:not([disabled]) {
+      background: rgba(212, 168, 71, 0.1);
+      border-color: var(--gold);
+      transform: translateX(4px);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .choice-btn:hover:not([disabled])::after {
+      opacity: 1;
+    }
+
+    .choice-btn .choice-letter {
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      color: var(--gold);
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold-dim);
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .choice-btn:hover:not([disabled]) .choice-letter {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+    }
+
+    .choice-btn.correct {
+      background: rgba(26, 74, 40, 0.5);
+      border-color: var(--green-lit);
+      border-width: 2px;
+      color: var(--green-lit);
+    }
+
+    .choice-btn.correct .choice-letter {
+      color: var(--green-lit);
+      border-color: var(--green-lit);
+    }
+
+    .choice-btn.wrong {
+      background: rgba(90, 21, 21, 0.5);
+      border-color: var(--red-lit);
+      border-width: 2px;
+      color: var(--red-lit);
+    }
+
+    .choice-btn.wrong .choice-letter {
+      color: var(--red-lit);
+    }
+
+    .choice-btn[disabled] {
+      cursor: default;
+    }
+
+    .quiz-feedback {
+      font-size: 0.92rem;
+      padding: 0.5rem 0;
+      min-height: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .quiz-feedback.correct {
+      color: var(--green-lit);
+    }
+
+    .quiz-feedback.wrong {
+      color: var(--red-lit);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: RESULT
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-result {
+      padding: 0;
+      justify-content: flex-start;
+    }
+
+    .result-banner {
+      width: 100%;
+      height: 190px;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .result-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .result-banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1rem 2rem;
+    }
+
+    .result-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem 2rem 1.5rem;
+      overflow: auto;
+    }
+
+    .stars-row {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0.3rem 0;
+    }
+
+    .star {
+      font-size: 1.4rem;
+    }
+
+    .star.lit {
+      color: var(--gold);
+      filter: drop-shadow(0 0 6px rgba(212, 168, 71, 0.6));
+    }
+
+    .star.dim {
+      color: var(--grey-dim);
+    }
+
+    .score-big {
+      font-family: 'Cinzel', serif;
+      font-size: 3rem;
+      color: var(--gold);
+      line-height: 1;
+      margin: 0.2rem 0;
+    }
+
+    .score-sub {
+      font-size: 0.82rem;
+      color: var(--grey);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .result-msg {
+      font-size: 1rem;
+      color: var(--parchment);
+      max-width: 620px;
+      text-align: center;
+      line-height: 1.6;
+      margin: 0.5rem 0 0.7rem;
+    }
+
+    .result-review {
+      width: 100%;
+      max-width: 700px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.3rem 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .review-item {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      font-size: 0.84rem;
+      line-height: 1.3;
+      padding: 0.25rem 0;
+      border-bottom: 1px solid var(--grey-dim);
+    }
+
+    .review-mark {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .review-mark.ok {
+      color: var(--green-lit);
+    }
+
+    .review-mark.no {
+      color: var(--red-lit);
+    }
+
+    .review-q {
+      color: var(--parchment);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: TRAVEL
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-travel {
+      text-align: center;
+      gap: 0.6rem;
+    }
+
+    .travel-plane {
+      font-size: 3.5rem;
+      animation: planeFly 3s ease-in-out infinite alternate;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+    }
+
+    @keyframes planeFly {
+      from {
+        transform: translateX(-30px) translateY(0) rotate(-3deg);
+      }
+
+      to {
+        transform: translateX(30px) translateY(-20px) rotate(3deg);
+      }
+    }
+
+    .travel-bar-wrap {
+      width: min(400px, 80vw);
+      height: 6px;
+      background: var(--grey-dim);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .travel-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SCREEN: WIN
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #s-win {
+      text-align: center;
+      gap: 0.5rem;
+      overflow: hidden;
+    }
+
+    #s-win h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+    }
+
+    .win-trophy {
+      font-size: 4rem;
+      animation: trophyPulse 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(212, 168, 71, 0.6));
+    }
+
+    @keyframes trophyPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
+    .win-grade {
+      font-size: 1.2rem;
+      color: var(--cream);
+      margin: 0.4rem 0;
+    }
+
+    .win-score {
+      font-family: 'Cinzel', serif;
+      font-size: 2.2rem;
+      color: var(--gold);
+      margin: 0.4rem 0;
+    }
+
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ── PHOTO LOADING STATE ── */
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      background: var(--dark2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      color: var(--grey);
+      font-size: 0.82rem;
+    }
+
+    .photo-spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--grey-dim);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── RESPONSIVE SHRINK ── */
+    @media (max-height: 640px) {
+      .arrival-photo-wrap {
+        height: 220px;
+      }
+
+      .result-banner {
+        height: 140px;
+      }
+
+      .fact-card {
+        font-size: 0.95rem;
+        padding: 0.9rem 1.1rem;
+      }
+    }
+
+    /* ── MOBILE RESPONSIVENESS ── */
+    @media (max-width: 768px) {
+      .how-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arrival-photo-wrap {
+        height: 200px;
+        width: 100%;
+      }
+
+      #s-facts,
+      #s-quiz {
+        flex-direction: column !important;
+      }
+
+      .facts-photo-col {
+        width: 100%;
+        height: 25vh;
+      }
+
+      .facts-photo-col::after {
+        background: linear-gradient(to bottom, transparent 50%, var(--dark) 100%);
+      }
+
+      .facts-panel {
+        padding: 1.5rem 1rem;
+      }
+
+      .quiz-photo-col {
+        width: 100%;
+        height: 22vh;
+      }
+
+      .quiz-photo-col::after {
+        background: linear-gradient(to bottom, transparent 40%, var(--dark) 100%);
+      }
+
+      .quiz-photo-label {
+        padding: 1.5rem 0.5rem 0.5rem;
+      }
+
+      .quiz-panel {
+        padding: 1.2rem 1rem;
+      }
+
+      .result-review {
+        grid-template-columns: 1fr;
+      }
+
+      .result-banner {
+        height: 140px;
+      }
+
+      .result-body {
+        padding: 1rem;
+      }
+
+      #globe-topbar {
+        padding: 0.5rem 1rem;
+      }
+
+      #globe-topbar h2 {
+        font-size: 1rem;
+      }
+
+      #globe-tooltip {
+        max-width: 180px;
+      }
+
+      #globe-legend {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.75rem;
+      }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: QUIZ TIMER
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .quiz-timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .quiz-timer-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--grey-dim);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .quiz-timer-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 3px;
+      transition: width 0.1s linear, background 0.3s;
+      width: 100%;
+    }
+
+    .quiz-timer-fill.danger {
+      background: var(--red-lit);
+      animation: timerPulse 0.5s ease-in-out infinite;
+    }
+
+    @keyframes timerPulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .quiz-timer-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      color: var(--gold);
+      min-width: 32px;
+      text-align: right;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+
+    .quiz-timer-text.danger {
+      color: var(--red-lit);
+      animation: timerPulse 0.5s ease-in-out infinite;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: SETTINGS MODAL
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 2rem 2.4rem;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 1px rgba(212, 168, 71, 0.4);
+    }
+
+    .modal-box h2 {
+      margin-bottom: 1.2rem;
+      text-align: center;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--grey-dim);
+    }
+
+    .setting-label {
+      font-size: 1rem;
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--grey-dim);
+      border-radius: 26px;
+      transition: all 0.3s;
+      border: 1px solid var(--grey);
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--parchment);
+      left: 2px;
+      top: 2px;
+      transition: transform 0.3s;
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+      background: rgba(212, 168, 71, 0.4);
+      border-color: var(--gold);
+    }
+
+    .toggle-switch input:checked+.toggle-slider::before {
+      transform: translateX(22px);
+      background: var(--gold);
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.4rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger {
+      border-color: var(--red-lit);
+      color: var(--red-lit);
+    }
+
+    .btn-danger:hover {
+      background: var(--red-lit);
+      color: var(--dark);
+      box-shadow: 0 0 24px rgba(240, 160, 160, 0.4);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: TOAST NOTIFICATIONS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #toast-container {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(14, 11, 7, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 0.7rem 1.2rem;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.92rem;
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 1px rgba(212, 168, 71, 0.3);
+      animation: toastIn 0.4s cubic-bezier(0.22, 1, 0.36, 1), toastOut 0.4s ease 2.6s forwards;
+      pointer-events: auto;
+      max-width: 320px;
+    }
+
+    .toast.success {
+      border-color: var(--green-lit);
+    }
+
+    .toast.xp {
+      border-color: var(--gold);
+    }
+
+    .toast.streak {
+      border-color: #ff9500;
+    }
+
+    .toast-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(60px) scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateX(60px);
+      }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: MENU XP DISPLAY
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .menu-xp-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-top: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .xp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(212, 168, 71, 0.12);
+      border: 1px solid var(--gold-dim);
+      border-radius: 20px;
+      padding: 0.35rem 0.9rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .xp-badge .xp-icon {
+      font-size: 1rem;
+    }
+
+    .xp-badge .xp-value {
+      font-weight: 700;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: ENHANCED RESULTS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .review-item-enhanced {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--grey-dim);
+    }
+
+    .review-q-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .review-answer-detail {
+      font-size: 0.78rem;
+      padding-left: 1.5rem;
+      color: var(--grey);
+      line-height: 1.4;
+    }
+
+    .review-answer-detail .your-answer {
+      color: var(--red-lit);
+    }
+
+    .review-answer-detail .correct-answer {
+      color: var(--green-lit);
+    }
+
+    .review-xp {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      color: var(--gold);
+      padding-left: 1.5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .result-xp-total {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin: 0.4rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .result-streak {
+      font-size: 0.85rem;
+      color: #ff9500;
+      margin-bottom: 0.3rem;
+    }
+
+    .animated-score {
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     NEW: CONFIRM DIALOG
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .confirm-text {
+      font-size: 0.95rem;
+      color: var(--parchment);
+      text-align: center;
+      line-height: 1.6;
+      margin: 0.5rem 0;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+  <div id="bottom-bar"></div>
+  <div id="toast-container"></div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-box">
+      <h2>⚙️ Settings</h2>
+      <div class="setting-row">
+        <span class="setting-label">🔊 Sound Effects</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="setting-sound" checked onchange="toggleSetting('sound')">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">⏱️ Quiz Timer</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="setting-timer" checked onchange="toggleSetting('timer')">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-danger" onclick="confirmReset()">Reset Progress</button>
+        <button class="btn" onclick="closeSettings()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-box">
+      <h2>⚠️ Reset Progress</h2>
+      <p class="confirm-text">This will erase all your saved progress, XP, and completed destinations.<br>Are you sure?
+      </p>
+      <div class="modal-btns">
+        <button class="btn btn-danger" onclick="executeReset()">Yes, Reset</button>
+        <button class="btn" onclick="closeConfirm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen active" id="s-menu">
+    <div class="compass-wrap">🧭</div>
+    <h1>TRAVEL QUEST</h1>
+    <div class="divider"></div>
+    <p class="subtitle">Learn &amp; Explore the Ancient World</p>
+    <p class="menu-desc">Journey through 14 legendary landmarks. Study the facts, then prove your knowledge.</p>
+    <div class="menu-btns">
+      <button class="btn btn-primary" onclick="beginJourney()">Begin Journey</button>
+      <button class="btn" onclick="showScreen('s-map')">View Map</button>
+      <button class="btn" onclick="showScreen('s-instructions')">Instructions</button>
+      <button class="btn" onclick="openSettings()">⚙️ Settings</button>
+    </div>
+    <div class="menu-xp-row">
+      <div class="xp-badge"><span class="xp-icon">⚡</span> <span class="xp-value" id="menu-xp">0</span> XP</div>
+    </div>
+    <p class="menu-progress" id="menu-progress">Destinations unlocked: 0 / 14</p>
+  </div>
+
+  <div class="screen" id="s-instructions">
+    <h2>HOW TO PLAY</h2>
+    <div class="divider"></div>
+    <div class="how-grid">
+      <div class="how-item">
+        <div class="how-icon">📷</div>
+        <div>
+          <div class="how-title">Arrival</div>
+          <div class="how-desc">Land at a famous landmark and see its photo.</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-icon">📖</div>
+        <div>
+          <div class="how-title">Study</div>
+          <div class="how-desc">Read facts one at a time with the photo on the left.</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-icon">➡️</div>
+        <div>
+          <div class="how-title">Navigate</div>
+          <div class="how-desc">Use Prev / Next (or arrow keys) to browse facts.</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-icon">❓</div>
+        <div>
+          <div class="how-title">Quiz</div>
+          <div class="how-desc">Answer 5 multiple-choice questions about the landmark.</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-icon">✅</div>
+        <div>
+          <div class="how-title">Pass</div>
+          <div class="how-desc">Score 3 of 5 or higher to unlock the next destination.</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-icon">🏆</div>
+        <div>
+          <div class="how-title">Complete</div>
+          <div class="how-desc">Explore all 14 landmarks to finish the quest!</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn" onclick="showScreen('s-menu')">← Back</button>
+  </div>
+
+  <div class="screen" id="s-map">
+    <canvas id="globe-canvas"></canvas>
+
+    <div id="globe-topbar">
+      <h2 class="title-font" style="color:var(--gold)">🌍 World Map</h2>
+      <button id="globe-back-btn" onclick="showScreen('s-menu')">← Back</button>
+    </div>
+
+    <div id="globe-hint">Drag to rotate &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Click a pin to explore</div>
+
+    <div id="globe-legend">
+      <div class="legend-item"><span class="legend-color done"></span> Completed</div>
+      <div class="legend-item"><span class="legend-color current"></span> Current Destination</div>
+      <div class="legend-item"><span class="legend-color future"></span> Available</div>
+    </div>
+
+    <div id="globe-tooltip">
+      <div class="tt-name" id="tt-name"></div>
+      <div class="tt-country" id="tt-country"></div>
+      <div class="tt-status" id="tt-status"></div>
+      <button class="tt-btn" id="tt-btn" onclick="globeSelectCurrent()"></button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-arrival">
+    <div class="arrival-photo-wrap">
+      <div class="photo-placeholder" id="arrival-placeholder">
+        <div class="photo-spinner"></div><span>Loading photo…</span>
+      </div>
+      <img id="arrival-img" src="" alt="" style="display:none"
+        onload="this.style.display='block'; document.getElementById('arrival-placeholder').style.display='none';"
+        onerror="this.style.display='none';">
+      <div class="arrival-photo-overlay">
+        <h2 id="arrival-name"></h2>
+        <p class="small" id="arrival-country"></p>
+      </div>
+    </div>
+    <p class="arrival-dest-num" id="arrival-num"></p>
+    <div class="divider"></div>
+    <p class="arrival-intro" id="arrival-intro"></p>
+    <div class="arrival-action-btns">
+      <button class="btn" onclick="showScreen('s-menu')">← Menu</button>
+      <button class="btn btn-primary" onclick="showFacts()">Study the Facts →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-facts">
+    <div class="facts-photo-col">
+      <div class="photo-placeholder" id="facts-placeholder" style="position:absolute;inset:0">
+        <div class="photo-spinner"></div><span>Loading…</span>
+      </div>
+      <img id="facts-img" src="" alt="" style="height:100%;object-fit:cover;display:none;width:100%"
+        onload="this.style.display='block';document.getElementById('facts-placeholder').style.display='none';"
+        onerror="this.style.display='none';">
+    </div>
+    <div class="facts-panel">
+      <div class="facts-header">
+        <p class="subtitle" id="facts-loc-name"></p>
+        <h2>Historical Facts</h2>
+      </div>
+      <hr class="facts-sep">
+      <div class="fact-number-row">
+        <div class="fact-number-badge" id="fact-num-badge">1</div>
+        <span class="fact-of" id="fact-of"></span>
+      </div>
+      <div class="fact-card" id="fact-text"></div>
+      <div class="fact-dots" id="fact-dots"></div>
+      <div class="fact-progress-bar">
+        <div class="fact-progress-fill" id="fact-progress-fill"></div>
+      </div>
+      <div class="fact-nav">
+        <button class="btn" id="fact-prev-btn" onclick="prevFact()">← Prev</button>
+        <span class="fact-hint" id="fact-hint">← → arrow keys</span>
+        <button class="btn" id="fact-next-btn" onclick="nextFact()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="s-quiz">
+    <div class="quiz-photo-col">
+      <div class="photo-placeholder" id="quiz-placeholder" style="position:absolute;inset:0">
+        <div class="photo-spinner"></div>
+      </div>
+      <img id="quiz-img" src="" alt="" style="height:100%;object-fit:cover;display:none;width:100%"
+        onload="this.style.display='block';document.getElementById('quiz-placeholder').style.display='none';"
+        onerror="this.style.display='none';">
+      <div class="quiz-photo-label" id="quiz-photo-label"></div>
+    </div>
+    <div class="quiz-panel">
+      <div class="quiz-header">
+        <div class="quiz-q-label" id="quiz-loc-name"></div>
+        <div class="quiz-q-num" id="quiz-q-num"></div>
+      </div>
+      <div class="quiz-pips" id="quiz-pips"></div>
+      <div class="quiz-timer-wrap" id="quiz-timer-wrap">
+        <div class="quiz-timer-bar">
+          <div class="quiz-timer-fill" id="quiz-timer-fill"></div>
+        </div>
+        <div class="quiz-timer-text" id="quiz-timer-text">15</div>
+      </div>
+      <hr class="quiz-sep">
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="choices" id="choices"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="btn" id="quiz-next-btn" style="display:none;margin-top:0.4rem" onclick="nextQuestion()">Next
+        →</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-result">
+    <div class="result-banner">
+      <div class="photo-placeholder" id="result-placeholder" style="position:absolute;inset:0">
+        <div class="photo-spinner"></div>
+      </div>
+      <img id="result-img" src="" alt=""
+        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"
+        onload="this.style.display='block';document.getElementById('result-placeholder').style.display='none';"
+        onerror="this.style.display='none';">
+      <div class="result-banner-overlay">
+        <h2 id="result-name"></h2>
+        <p id="result-verdict" style="font-size:1rem;"></p>
+      </div>
+    </div>
+    <div class="result-body">
+      <div class="stars-row" id="stars-row"></div>
+      <div class="score-big animated-score" id="score-big"></div>
+      <div class="score-sub">correct answers</div>
+      <div class="result-xp-total" id="result-xp-total"></div>
+      <div class="result-streak" id="result-streak"></div>
+      <p class="result-msg" id="result-msg"></p>
+      <div class="result-review" id="result-review"></div>
+      <button class="btn btn-primary" id="result-btn" onclick="resultAction()"></button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-travel">
+    <div class="travel-plane">✈️</div>
+    <p class="subtitle" style="margin-top:1rem">Travelling to…</p>
+    <h2 id="travel-dest"></h2>
+    <div class="travel-bar-wrap">
+      <div class="travel-bar-fill" id="travel-bar-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="s-win">
+    <canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+    <div class="win-trophy">🏆</div>
+    <h1>QUEST COMPLETE!</h1>
+    <div class="divider"></div>
+    <p class="body-text">You have explored all 14 legendary landmarks.</p>
+    <div class="win-score" id="win-score"></div>
+    <p class="win-grade" id="win-grade"></p>
+    <div class="divider"></div>
+    <p class="small" style="margin-bottom:0.8rem">Thank you for playing Travel Quest!</p>
+    <button class="btn btn-primary" onclick="resetGame()">Play Again</button>
+  </div>
+
+  <script>
+    /* ════════════════════════════════════════════════════════
+       GAME DATA
+    ════════════════════════════════════════════════════════ */
+    const LOCATIONS = [
+      { name: "Great Wall of China", country: "China", icon: "🏯", photo: "01_china.jpg", intro: "Stretching across mountains and deserts, this ancient fortification is one of the greatest architectural feats in human history.", facts: ["The Great Wall stretches over 21,000 kilometres in total length, including all its branches and sections.", "Construction began as early as the 7th century BC and continued for more than 2,000 years under many dynasties.", "It was built by millions of workers — soldiers, peasants, and prisoners — many of whom died during construction.", "The wall was primarily built to protect Chinese states from nomadic invasions from the north.", "Contrary to popular belief, the Great Wall is NOT visible from space with the naked eye."], questions: [{ q: "How long is the Great Wall in total?", choices: ["Over 21,000 km", "About 5,000 km", "Exactly 10,000 km", "Over 50,000 km"], answer: 0 }, { q: "When did construction of the Great Wall begin?", choices: ["3rd century AD", "7th century BC", "1st century BC", "10th century AD"], answer: 1 }, { q: "Who built the Great Wall?", choices: ["Only soldiers", "Only slaves", "Soldiers, peasants & prisoners", "Only paid labourers"], answer: 2 }, { q: "What was its primary purpose?", choices: ["Tax collection route", "Protect from nomadic invasions", "Trade route", "Royal boundary"], answer: 1 }, { q: "Is the Great Wall visible from space with the naked eye?", choices: ["Yes, always", "Only on clear days", "No, it is not", "Only from low orbit"], answer: 2 }] },
+      { name: "Petra", country: "Jordan", icon: "🏛️", photo: "02_petra.jpeg", intro: "Carved directly into rose-red cliffs, this ancient Nabataean city in Jordan was lost to the western world for centuries.", facts: ["Petra was the capital of the Nabataean Kingdom and flourished from the 4th century BC onward.", "The city is famous for its rock-cut architecture, especially Al-Khazneh — the Treasury.", "It is nicknamed the 'Rose City' because of the colour of the sandstone cliffs from which it is carved.", "Petra was rediscovered by Swiss explorer Johann Ludwig Burckhardt in 1812.", "It is estimated that only 15% of the ancient city has been excavated so far."], questions: [{ q: "What kingdom made Petra its capital?", choices: ["Roman Empire", "Ottoman Empire", "Nabataean Kingdom", "Byzantine Empire"], answer: 2 }, { q: "What is Petra's most famous monument?", choices: ["The Colosseum", "The Treasury", "The Sphinx", "The Pantheon"], answer: 1 }, { q: "What nickname is Petra given?", choices: ["Golden City", "Blue City", "Rose City", "White City"], answer: 2 }, { q: "Who rediscovered Petra in 1812?", choices: ["Marco Polo", "Johann Ludwig Burckhardt", "Charles Darwin", "Howard Carter"], answer: 1 }, { q: "How much of Petra has been excavated?", choices: ["50%", "75%", "About 30%", "Only 15%"], answer: 3 }] },
+      { name: "The Colosseum", country: "Italy", icon: "🏟️", photo: "03_rome.jpg", intro: "The mighty amphitheatre of ancient Rome once echoed with the roar of 80,000 spectators watching gladiatorial combat.", facts: ["The Colosseum was completed in 80 AD under Emperor Titus and could hold up to 80,000 spectators.", "It is the largest ancient amphitheatre ever built, measuring 188 metres long and 156 metres wide.", "The Colosseum hosted gladiatorial contests, animal hunts, public executions, and even mock sea battles.", "A retractable awning called the 'velarium' was used to shade spectators from the blazing Roman sun.", "Earthquakes and stone-robbers have significantly damaged the structure over many centuries."], questions: [{ q: "How many spectators could the Colosseum hold?", choices: ["Up to 20,000", "Up to 50,000", "Up to 80,000", "Up to 120,000"], answer: 2 }, { q: "Under which Emperor was it completed?", choices: ["Caesar Augustus", "Emperor Titus", "Emperor Nero", "Emperor Hadrian"], answer: 1 }, { q: "What was NOT hosted at the Colosseum?", choices: ["Gladiatorial contests", "Animal hunts", "Olympic Games", "Mock sea battles"], answer: 2 }, { q: "What was the retractable awning called?", choices: ["Impluvium", "Velarium", "Triclinium", "Atrium"], answer: 1 }, { q: "What has damaged the Colosseum over centuries?", choices: ["Wars and floods", "Earthquakes and stone-robbers", "Fires and vandals", "Nothing — perfectly preserved"], answer: 1 }] },
+      { name: "Chichén Itzá", country: "Mexico", icon: "🔺", photo: "04_mexico.jpg", intro: "Deep in the Yucatán jungle, this Mayan city thrived for centuries, blending astronomy, architecture, and ritual.", facts: ["Chichén Itzá was one of the largest Maya cities, flourishing between 600 and 1200 AD.", "The pyramid El Castillo has 365 steps in total — one for each day of the solar year.", "During equinoxes, sunlight creates a shadow that looks like a serpent descending El Castillo.", "The site contains the largest ancient ball court in all of Mesoamerica.", "Chichén Itzá was named a UNESCO World Heritage Site in 1988."], questions: [{ q: "When did Chichén Itzá flourish?", choices: ["100 BC–200 AD", "600–1200 AD", "1200–1500 AD", "300–500 AD"], answer: 1 }, { q: "How many steps does El Castillo have?", choices: ["260", "365", "400", "52"], answer: 1 }, { q: "What equinox shadow appears on El Castillo?", choices: ["A jaguar", "A skull", "A serpent", "An eagle"], answer: 2 }, { q: "What sporting structure is found here?", choices: ["Largest ancient pool", "Largest ball court in Mesoamerica", "First Olympic stadium", "Largest chariot track"], answer: 1 }, { q: "When was it named a UNESCO site?", choices: ["1972", "1980", "1988", "2000"], answer: 2 }] },
+      { name: "Machu Picchu", country: "Peru", icon: "⛰️", photo: "05_peru.jpg", intro: "Perched high in the Andes, this Incan citadel remained hidden from the outside world for centuries.", facts: ["Machu Picchu was built in the 15th century by Inca Emperor Pachacuti.", "It sits at an altitude of approximately 2,430 metres above sea level in the Peruvian Andes.", "The site was abandoned during the Spanish Conquest and was unknown to outsiders until 1911.", "American historian Hiram Bingham brought Machu Picchu to international attention in 1911.", "Its stonework uses no mortar — the stones fit so precisely that a knife blade cannot be inserted between them."], questions: [{ q: "Who built Machu Picchu?", choices: ["Aztec Emperor Moctezuma", "Inca Emperor Pachacuti", "Spanish Conquistadors", "Maya King Pakal"], answer: 1 }, { q: "At what altitude does it sit?", choices: ["1,200 m", "2,430 m", "3,800 m", "5,000 m"], answer: 1 }, { q: "Why was it unknown for centuries?", choices: ["Hidden by jungle", "Under water", "Abandoned during Spanish Conquest", "Off-limits by Inca law"], answer: 2 }, { q: "Who brought it to international attention?", choices: ["Charles Darwin", "Hiram Bingham", "Francisco Pizarro", "Alexander von Humboldt"], answer: 1 }, { q: "What is remarkable about its stonework?", choices: ["Uses Roman cement", "Stones painted gold", "No mortar — perfect fit", "Single type of rock"], answer: 2 }] },
+      { name: "Taj Mahal", country: "India", icon: "🕌", photo: "06_india.jpg", intro: "Built as an eternal declaration of love, this white marble mausoleum in Agra is the jewel of Mughal architecture.", facts: ["The Taj Mahal was commissioned by Mughal Emperor Shah Jahan in 1632 as a mausoleum for his wife Mumtaz Mahal.", "Construction took approximately 22 years and involved around 20,000 skilled artisans.", "The main dome reaches a height of 73 metres — roughly equivalent to a 24-storey building.", "The marble appears to change colour depending on the time of day — pinkish at dawn, white at noon, golden by moonlight.", "Approximately 7 to 8 million tourists visit the Taj Mahal each year."], questions: [{ q: "For whom was the Taj Mahal built?", choices: ["His mother", "His daughter", "His wife Mumtaz Mahal", "The goddess Durga"], answer: 2 }, { q: "How long did construction take?", choices: ["5 years", "10 years", "22 years", "50 years"], answer: 2 }, { q: "How tall is the main dome?", choices: ["45 metres", "60 metres", "73 metres", "100 metres"], answer: 2 }, { q: "What is unusual about its colour?", choices: ["It never changes", "It changes with time of day", "It glows in the dark", "It turns red in summer"], answer: 1 }, { q: "How many tourists visit annually?", choices: ["About 1 million", "About 3 million", "7–8 million", "Over 20 million"], answer: 2 }] },
+      { name: "Christ the Redeemer", country: "Brazil", icon: "✝️", photo: "07_brazil.jpg", intro: "Standing atop Corcovado mountain with arms outstretched, this iconic statue overlooks the vibrant city of Rio de Janeiro.", facts: ["Christ the Redeemer stands 30 metres tall, with its arms spanning 28 metres wide.", "It was constructed between 1922 and 1931 and is made of reinforced concrete and soapstone.", "The statue was designed by Heitor da Silva Costa and sculpted by French artist Paul Landowski.", "It sits atop Corcovado mountain at an altitude of 700 metres above sea level.", "The statue was named one of the New Seven Wonders of the World in 2007."], questions: [{ q: "How tall is Christ the Redeemer?", choices: ["15 metres", "30 metres", "50 metres", "70 metres"], answer: 1 }, { q: "What materials is it made from?", choices: ["Marble & bronze", "Reinforced concrete & soapstone", "Granite & iron", "Clay & limestone"], answer: 1 }, { q: "Who sculpted it?", choices: ["Auguste Rodin", "Michelangelo", "Paul Landowski", "Donatello"], answer: 2 }, { q: "On which mountain does it stand?", choices: ["Sugarloaf Mountain", "Corcovado Mountain", "Serra dos Orgaos", "Pedra da Gavea"], answer: 1 }, { q: "When was it named a New Wonder of the World?", choices: ["1995", "2000", "2007", "2012"], answer: 2 }] },
+      { name: "Great Pyramid of Giza", country: "Egypt", icon: "🔷", photo: "08_egypt.jpg", intro: "The last surviving wonder of the ancient world, this colossal tomb has dominated the Egyptian desert for over 4,500 years.", facts: ["The Great Pyramid was built for Pharaoh Khufu around 2560 BC and originally stood 146.5 metres tall.", "It is estimated to contain over 2.3 million stone blocks, each weighing between 2.5 and 15 tonnes.", "The Great Pyramid was the tallest man-made structure in the world for over 3,800 years.", "It is the only one of the original Seven Wonders of the Ancient World still standing today.", "The pyramid's four sides are aligned with extraordinary precision to the four cardinal directions."], questions: [{ q: "For which Pharaoh was it built?", choices: ["Ramesses II", "Pharaoh Khufu", "Tutankhamun", "Cleopatra"], answer: 1 }, { q: "How many stone blocks does it contain?", choices: ["Over 2.3 million", "About 500,000", "Over 10 million", "Around 100,000"], answer: 0 }, { q: "How long was it the tallest structure?", choices: ["Over 1,000 years", "Over 2,000 years", "Over 3,800 years", "Over 5,000 years"], answer: 2 }, { q: "What makes it unique among the Seven Wonders?", choices: ["It is the largest", "It is the only one still standing", "It is the oldest", "It is most visited"], answer: 1 }, { q: "How are its sides aligned?", choices: ["Toward the Nile", "Toward the solstice sun", "To the four cardinal directions", "Toward Orion's Belt only"], answer: 2 }] },
+      { name: "Hanging Gardens of Babylon", country: "Iraq (ancient)", icon: "🌿", photo: "09_babylon.jpg", intro: "Perhaps the most mysterious wonder — legendary terraced gardens said to rise like a green mountain in the flat Babylonian plain.", facts: ["The Hanging Gardens were said to have been built in ancient Babylon, near modern-day Hillah, Iraq.", "Legend holds that King Nebuchadnezzar II built them for his homesick wife, Queen Amytis of Media.", "They were described as a series of terraced platforms filled with exotic trees, shrubs, and flowing water.", "No physical evidence of the gardens has ever been found, leading some historians to doubt their existence.", "Greek historian Diodorus Siculus described the gardens as rising approximately 23 metres high."], questions: [{ q: "Where were the gardens said to be?", choices: ["Alexandria, Egypt", "Athens, Greece", "Ancient Babylon (modern Iraq)", "Constantinople"], answer: 2 }, { q: "Who allegedly ordered their construction?", choices: ["King Cyrus the Great", "Alexander the Great", "King Nebuchadnezzar II", "Darius I"], answer: 2 }, { q: "For whom were they reportedly built?", choices: ["The god Marduk", "Queen Amytis of Media", "The people of Babylon", "Nebuchadnezzar himself"], answer: 1 }, { q: "What is unusual about their archaeology?", choices: ["Many ruins were found", "Only foundations remain", "No physical evidence found", "A full recreation exists"], answer: 2 }, { q: "How high were they described?", choices: ["10 metres", "23 metres", "50 metres", "100 metres"], answer: 1 }] },
+      { name: "Statue of Zeus at Olympia", country: "Greece (ancient)", icon: "⚡", photo: "i10_olympia.jpg", intro: "The most celebrated statue in the ancient Greek world — a towering gold-and-ivory image of the king of the gods.", facts: ["The Statue of Zeus was created by sculptor Phidias around 435 BC at the sanctuary of Olympia, Greece.", "It stood approximately 13 metres tall and depicted Zeus seated on an elaborate throne.", "The statue was made using the chryselephantine technique — carved ivory over a wooden frame, draped with gold.", "Ancient writer Strabo said Zeus's head nearly touched the roof — as if he could unroof the temple if he stood.", "The statue was eventually lost — most accounts suggest it was destroyed in a fire in the 5th century AD."], questions: [{ q: "Who created the Statue of Zeus?", choices: ["Praxiteles", "Myron", "Phidias", "Polyclitus"], answer: 2 }, { q: "How tall was the statue?", choices: ["5 metres", "13 metres", "25 metres", "40 metres"], answer: 1 }, { q: "What technique was used?", choices: ["Carved marble", "Cast bronze only", "Chryselephantine (ivory & gold)", "Painted terracotta"], answer: 2 }, { q: "What impression did its size give?", choices: ["It seemed to float", "Zeus could unroof the temple", "It filled the entire room", "It appeared to move"], answer: 1 }, { q: "How was it likely destroyed?", choices: ["Earthquake", "Flooding", "Fire in the 5th century AD", "Melted for metal"], answer: 2 }] },
+      { name: "Temple of Artemis", country: "Turkey (ancient)", icon: "🏺", photo: "11_artemis.jpg", intro: "Described as the most beautiful structure on Earth — a colossal Greek temple dedicated to the goddess of the hunt.", facts: ["The Temple of Artemis was located in the ancient city of Ephesus, in modern-day Turkey.", "It was rebuilt multiple times; the most celebrated version was completed around 550 BC.", "The temple measured approximately 115 metres long and 55 metres wide, with over 127 columns.", "In 356 BC, a man named Herostratus burned it down deliberately, seeking eternal fame.", "Alexander the Great offered to fund its reconstruction, but the Ephesians politely declined."], questions: [{ q: "In which modern country was it located?", choices: ["Greece", "Egypt", "Turkey", "Italy"], answer: 2 }, { q: "When was the most famous version completed?", choices: ["Around 800 BC", "Around 550 BC", "Around 300 BC", "Around 100 AD"], answer: 1 }, { q: "Who destroyed it in 356 BC?", choices: ["Alexander the Great", "Herostratus", "Darius the Great", "Julius Caesar"], answer: 1 }, { q: "Why did Herostratus burn it down?", choices: ["Religious protest", "Military conquest", "To seek eternal fame", "Accidental fire"], answer: 2 }, { q: "What did Alexander the Great offer?", choices: ["To destroy it", "To fund its reconstruction", "To guard it", "To make it his capital"], answer: 1 }] },
+      { name: "Mausoleum at Halicarnassus", country: "Turkey (ancient)", icon: "⬜", photo: "12_mausoleum.jpg", intro: "This magnificent tomb gave the world the word 'mausoleum' — built for a Persian satrap whose memory refused to fade.", facts: ["The Mausoleum at Halicarnassus was built around 350 BC in what is now Bodrum, Turkey.", "It was the tomb of Mausolus, a satrap of the Persian Empire, and his wife Artemisia II.", "The structure stood approximately 45 metres tall, decorated with elaborate sculptural friezes.", "The English word 'mausoleum' is derived directly from the name Mausolus.", "The tomb was destroyed by earthquakes, and its stones were later used to build a nearby castle."], questions: [{ q: "Where was it located?", choices: ["Modern-day Greece", "Modern-day Egypt", "Modern-day Turkey (Bodrum)", "Modern-day Iran"], answer: 2 }, { q: "For whom was it built?", choices: ["King Darius I", "Mausolus, a Persian satrap", "Alexander the Great", "Cleopatra"], answer: 1 }, { q: "What modern word comes from this structure?", choices: ["Museum", "Mausoleum", "Mosaic", "Mansion"], answer: 1 }, { q: "How tall did it stand?", choices: ["About 20 m", "About 45 m", "About 80 m", "About 120 m"], answer: 1 }, { q: "What happened to its stones?", choices: ["Buried underground", "Used to build a castle", "Thrown into the sea", "Melted down"], answer: 1 }] },
+      { name: "Colossus of Rhodes", country: "Greece", icon: "🗿", photo: "13_rhodes.jpg", intro: "A towering bronze statue guarding the harbour of Rhodes — the ancient world's answer to the Statue of Liberty.", facts: ["The Colossus of Rhodes was a statue of the sun god Helios, erected in the city of Rhodes, Greece.", "It was built between 292 and 280 BC by sculptor Chares of Lindos and stood approximately 33 metres tall.", "The statue was built to celebrate Rhodes's victory over the ruler Antigonus I Monophthalmus.", "It stood for only 54 years before being toppled by a devastating earthquake in 226 BC.", "Even after it fell, the ruins lay on the ground for over 800 years and were still considered a wonder."], questions: [{ q: "Which god did it depict?", choices: ["Zeus", "Apollo", "Helios", "Poseidon"], answer: 2 }, { q: "Who sculpted it?", choices: ["Phidias", "Praxiteles", "Chares of Lindos", "Lysippos"], answer: 2 }, { q: "Why was it built?", choices: ["To honour Zeus", "To celebrate victory over Antigonus I", "As a lighthouse", "To mark the Olympics"], answer: 1 }, { q: "How long did it stand?", choices: ["About 10 years", "About 54 years", "About 200 years", "Over 500 years"], answer: 1 }, { q: "What destroyed it?", choices: ["A fire", "Invading armies", "An earthquake", "A tsunami"], answer: 2 }] },
+      { name: "Lighthouse of Alexandria", country: "Egypt (ancient)", icon: "🔦", photo: "14_alexandria.jpeg", intro: "On the island of Pharos off Egypt's coast, one of the tallest structures ever built guided ancient mariners safely to port.", facts: ["The Lighthouse of Alexandria was built on the island of Pharos near Alexandria, Egypt, around 280 BC.", "It was constructed during the reign of Ptolemy I and II and stood between 120 and 137 metres tall.", "It was one of the tallest man-made structures in the ancient world for many centuries.", "The lighthouse used a fire at night and a polished metal mirror to reflect sunlight during the day.", "The lighthouse was gradually destroyed by a series of earthquakes between 956 and 1323 AD."], questions: [{ q: "On which island was it built?", choices: ["Crete", "Cyprus", "Pharos", "Rhodes"], answer: 2 }, { q: "During whose reign was it built?", choices: ["Cleopatra", "Ptolemy I and II", "Ramesses II", "Julius Caesar"], answer: 1 }, { q: "How tall was it?", choices: ["About 50 m", "About 80 m", "Between 120 and 137 m", "Over 200 m"], answer: 2 }, { q: "How did it work during the day?", choices: ["Giant torches", "Polished mirror reflecting sunlight", "Coloured flags", "It only worked at night"], answer: 1 }, { q: "What destroyed it?", choices: ["Fires", "Invading armies", "A series of earthquakes", "The sea eroded it"], answer: 2 }] }
+    ];
+
+    // Add filler facts to make studying harder
+    const FILLER_FACTS = [
+      ["The most well-preserved section is at Badaling, attracting over 10 million visitors per year.", "Sticky rice flour was mixed into the mortar to bind the bricks, making it incredibly strong.", "Signal towers along the wall used smoke by day and fire at night to warn of approaching enemies."],
+      ["The Nabataeans built an advanced water system of dams, cisterns, and channels to thrive in the desert.", "Petra served as a major crossroads for trade routes connecting Arabia, Egypt, and the Mediterranean.", "The narrow entrance canyon, called the Siq, stretches about 1.2 kilometres before opening to the Treasury."],
+      ["Construction used over 1.1 million tonnes of concrete, stone, and brick with no modern machinery.", "The arena floor had 36 trap doors used to release animals and scenery during spectacles.", "Approximately 400,000 people and over 1 million wild animals died in the Colosseum over its active years."],
+      ["A sacred cenote was used for offerings and human sacrifices to the rain god Chaac.", "If you clap at the base of El Castillo, the echo mimics the call of the quetzal bird sacred to the Maya.", "The observatory building, El Caracol, was used to track Venus and predict eclipses with remarkable accuracy."],
+      ["The site contains over 150 buildings, including temples, sanctuaries, parks, and residential areas.", "Machu Picchu was designed to withstand earthquakes — stones dance during tremors and fall back into place.", "The Intihuatana stone at the site functioned as an astronomical clock or calendar for the Inca."],
+      ["The four minarets are slightly tilted outward so that if they collapse, they fall away from the main tomb.", "Over 28 types of precious and semi-precious stones were inlaid into the white marble from across Asia.", "Shah Jahan was later imprisoned by his own son and could only gaze at the Taj Mahal from his cell window."],
+      ["Lightning strikes Christ the Redeemer an average of 3 to 6 times per year, sometimes damaging the fingertips.", "The soapstone tiles covering the statue were hand-cut into small triangles by Brazilian women volunteers.", "Visitors can reach the summit via a cog railway or a road with 220 steps at the final stretch."],
+      ["The internal temperature of the pyramid remains constant at around 20°C regardless of the weather outside.", "The pyramid was originally covered in smooth white limestone casing stones that made it gleam in the sunlight.", "Construction took around 20 years with a workforce of approximately 20,000 to 30,000 labourers."],
+      ["Some scholars believe the gardens may actually have been in Nineveh, not Babylon, built by King Sennacherib.", "An elaborate chain-pump or screw system was said to lift water from the Euphrates to irrigate the terraces.", "Ancient texts describe the gardens as appearing to hang in the air when viewed from below the terraces."],
+      ["Zeus was depicted holding a figure of Nike in his right hand and a sceptre topped with an eagle in his left.", "Phidias, who also created the statue of Athena in the Parthenon, was considered the greatest sculptor of antiquity.", "The throne was decorated with gold, precious stones, ebony, and ivory carvings of mythological scenes."],
+      ["The temple served not only as a place of worship but also as a marketplace and financial institution.", "Herostratus burned the temple on the same night Alexander the Great was born — July 21, 356 BC.", "Today only a single reconstructed column remains at the site, surrounded by marshy ground."],
+      ["Artemisia II was so grief-stricken that she reportedly mixed her husband's ashes into her daily drink.", "Four famous Greek sculptors — Scopas, Bryaxis, Leochares, and Timotheus — each carved one side.", "Fragments of the Mausoleum's sculptures are now preserved in the British Museum in London."],
+      ["The statue was roughly the same height as the modern Statue of Liberty without its pedestal.", "The Colossus likely did NOT straddle the harbour entrance — it stood on a pedestal beside it.", "Arab forces who conquered Rhodes in 654 AD reportedly sold the bronze remains, requiring 900 camels to carry it."],
+      ["The word pharos became the root for lighthouse in several languages, including French (phare) and Italian (faro).", "Its light could reportedly be seen from over 50 kilometres away, guiding ships safely into the busy harbour.", "In 1994, French archaeologists discovered remains of the lighthouse on the seafloor of Alexandria's harbour."]
+    ];
+    LOCATIONS.forEach((loc, i) => { loc.facts = loc.facts.concat(FILLER_FACTS[i]); });
+
+    const PASS_SCORE = 3;
+    const TOTAL_Q = 5;
+    const TIMER_DURATION = 15;
+    const XP_PER_CORRECT = 10;
+    const XP_SPEED_MULTIPLIER = 2;
+
+    /* ════════════════════════════════════════════════════════
+       SETTINGS
+    ════════════════════════════════════════════════════════ */
+    let SETTINGS = { sound: true, timer: true };
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem('tq_settings'));
+        if (s) SETTINGS = { ...SETTINGS, ...s };
+      } catch (e) { }
+      document.getElementById('setting-sound').checked = SETTINGS.sound;
+      document.getElementById('setting-timer').checked = SETTINGS.timer;
+    }
+    function saveSettings() { localStorage.setItem('tq_settings', JSON.stringify(SETTINGS)); }
+    function toggleSetting(key) {
+      SETTINGS[key] = document.getElementById('setting-' + key).checked;
+      saveSettings();
+      playSound('click');
+    }
+    function openSettings() { document.getElementById('settings-modal').classList.add('active'); playSound('click'); }
+    function closeSettings() { document.getElementById('settings-modal').classList.remove('active'); playSound('click'); }
+    function confirmReset() {
+      document.getElementById('settings-modal').classList.remove('active');
+      document.getElementById('confirm-modal').classList.add('active');
+    }
+    function closeConfirm() {
+      document.getElementById('confirm-modal').classList.remove('active');
+      document.getElementById('settings-modal').classList.add('active');
+    }
+    function executeReset() {
+      document.getElementById('confirm-modal').classList.remove('active');
+      localStorage.removeItem('tq_save');
+      resetGame();
+      showToast('🗑️', 'Progress has been reset', 'xp');
+    }
+
+    /* ════════════════════════════════════════════════════════
+       SOUND ENGINE (Web Audio API — no files needed)
+    ════════════════════════════════════════════════════════ */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function playSound(type) {
+      if (!SETTINGS.sound) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const g = ctx.createGain();
+        g.connect(ctx.destination);
+        if (type === 'click') {
+          const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 800;
+          g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); o.start(now); o.stop(now + 0.08);
+        } else if (type === 'correct') {
+          [523, 659, 784].forEach((f, i) => {
+            const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+            const g2 = ctx.createGain(); g2.connect(ctx.destination);
+            g2.gain.setValueAtTime(0.18, now + i * 0.1); g2.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+            o.connect(g2); o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.25);
+          });
+        } else if (type === 'wrong') {
+          const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 200;
+          o.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+          g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          o.connect(g); o.start(now); o.stop(now + 0.3);
+        } else if (type === 'levelup') {
+          [523, 659, 784, 1047].forEach((f, i) => {
+            const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+            const g2 = ctx.createGain(); g2.connect(ctx.destination);
+            g2.gain.setValueAtTime(0.15, now + i * 0.12); g2.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+            o.connect(g2); o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.35);
+          });
+        } else if (type === 'travel') {
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(300, now); o.frequency.exponentialRampToValueAtTime(900, now + 0.6);
+          g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          o.connect(g); o.start(now); o.stop(now + 0.7);
+        } else if (type === 'timeout') {
+          const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 280;
+          g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          o.connect(g); o.start(now); o.stop(now + 0.4);
+        } else if (type === 'tick') {
+          const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1200;
+          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          o.connect(g); o.start(now); o.stop(now + 0.04);
+        }
+      } catch (e) { }
+    }
+
+    /* ════════════════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+    ════════════════════════════════════════════════════════ */
+    function showToast(icon, text, cls = '') {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast ' + cls;
+      t.innerHTML = `<span class="toast-icon">${icon}</span><span>${text}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { if (t.parentNode) t.remove(); }, 3200);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       STATE
+    ════════════════════════════════════════════════════════ */
+    let G = {
+      level: 0, completed: [], factIndex: 0, qIndex: 0, answers: [],
+      score: 0, answered: false, totalScore: 0,
+      travelTimer: null, travelPct: 0,
+      // New fields
+      totalXP: 0, quizXP: 0, streak: 0, bestStreak: 0,
+      timerInterval: null, timerRemaining: TIMER_DURATION,
+      xpPerQuestion: [],
+    };
+
+    /* ════════════════════════════════════════════════════════
+       LOCALSTORAGE PERSISTENCE
+    ════════════════════════════════════════════════════════ */
+    function saveGame() {
+      const data = { level: G.level, completed: G.completed, totalScore: G.totalScore, totalXP: G.totalXP };
+      localStorage.setItem('tq_save', JSON.stringify(data));
+    }
+    function loadGame() {
+      try {
+        const d = JSON.parse(localStorage.getItem('tq_save'));
+        if (d) { G.level = d.level || 0; G.completed = d.completed || []; G.totalScore = d.totalScore || 0; G.totalXP = d.totalXP || 0; }
+      } catch (e) { }
+    }
+
+    /* ════════════════════════════════════════════════════════
+       GLOBE MAPPING
+    ════════════════════════════════════════════════════════ */
+    function latLonToXYZ(lat, lon, r) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      const r_xz = r * Math.sin(phi);
+      return [
+        -(r_xz * Math.cos(theta)),
+        r * Math.cos(phi),
+        r_xz * Math.sin(theta)
+      ];
+    }
+
+    /* ════════════════════════════════════════════════════════
+       SCREEN ROUTING
+    ════════════════════════════════════════════════════════ */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    /* ════════════════════════════════════════════════════════
+       MENU
+    ════════════════════════════════════════════════════════ */
+    function updateMenuProgress() {
+      document.getElementById('menu-progress').textContent =
+        `Destinations unlocked: ${G.completed.length} / ${LOCATIONS.length}`;
+      document.getElementById('menu-xp').textContent = G.totalXP;
+    }
+
+    function beginJourney() {
+      playSound('click');
+      startLevel(G.level);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       GLOBE MAP  (Three.js r128)
+    ════════════════════════════════════════════════════════ */
+    let globeScene, globeCamera, globeRenderer, globeEarth, globeStars;
+    let globePins = [];
+    let globeSelectedIdx = -1;
+    let globeInited = false;
+
+    let globeDragging = false, globeLastX = 0, globeLastY = 0;
+    let globeRotX = 0.3, globeRotY = 0;
+    let globeTargetRotX = 0.3, globeTargetRotY = 0;
+    let globeZoom = 2.4, globeTargetZoom = 2.4;
+    let globeAnimFrame = null;
+
+    const LOC_COORDS = [
+      [40.4, 116.6],  // Great Wall
+      [30.33, 35.44], // Petra
+      [41.89, 12.49], // Colosseum
+      [20.68, -88.57], // Chichén Itzá
+      [-13.16, -72.54], // Machu Picchu
+      [27.17, 78.04], // Taj Mahal
+      [-22.95, -43.21], // Christ the Redeemer
+      [29.98, 31.13], // Great Pyramid
+      [32.54, 44.42], // Hanging Gardens
+      [37.63, 21.63], // Zeus Olympia
+      [37.95, 27.36], // Temple of Artemis
+      [37.04, 27.42], // Mausoleum
+      [36.43, 28.22], // Colossus of Rhodes
+      [31.21, 29.89], // Lighthouse of Alexandria
+    ];
+
+    function initGlobe() {
+      if (globeInited) return;
+      globeInited = true;
+
+      try {
+        const THREE = window.THREE;
+        const canvas = document.getElementById('globe-canvas');
+        const W2 = window.innerWidth;
+        const H2 = window.innerHeight;
+
+        // Scene setup
+        globeScene = new THREE.Scene();
+        globeCamera = new THREE.PerspectiveCamera(45, W2 / H2, 0.1, 100);
+        globeCamera.position.z = globeZoom;
+
+        globeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        globeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        globeRenderer.setSize(W2, H2);
+        globeRenderer.setClearColor(0x000000, 0);
+
+        // Stars
+        const starGeo = new THREE.BufferGeometry();
+        const starVerts = [];
+        for (let i = 0; i < 3000; i++) {
+          const r = 40 + Math.random() * 10;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          starVerts.push(
+            r * Math.sin(phi) * Math.cos(theta),
+            r * Math.cos(phi),
+            r * Math.sin(phi) * Math.sin(theta)
+          );
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+        globeStars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xaaaaaa, size: 0.08 }));
+        globeScene.add(globeStars);
+
+        // Light
+        globeScene.add(new THREE.AmbientLight(0x888888, 1));
+        const sun = new THREE.DirectionalLight(0xffeedd, 1.8);
+        sun.position.set(5, 3, 5);
+        globeScene.add(sun);
+
+        // Fallback Canvas Texture
+        const texSize = 1024;
+        const texCanvas = document.createElement('canvas');
+        texCanvas.width = texSize;
+        texCanvas.height = texSize / 2;
+        const tc = texCanvas.getContext('2d');
+        const oceanGrad = tc.createLinearGradient(0, 0, 0, texCanvas.height);
+        oceanGrad.addColorStop(0, '#0a1a2e');
+        oceanGrad.addColorStop(0.5, '#0d2240');
+        oceanGrad.addColorStop(1, '#0a1a2e');
+        tc.fillStyle = oceanGrad;
+        tc.fillRect(0, 0, texCanvas.width, texCanvas.height);
+
+        // Base Earth
+        const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+        const earthMat = new THREE.MeshPhongMaterial({
+          color: 0xffffff,
+          map: new THREE.CanvasTexture(texCanvas),
+          specular: new THREE.Color(0x111122),
+          shininess: 18,
+        });
+        globeEarth = new THREE.Mesh(earthGeo, earthMat);
+        globeScene.add(globeEarth);
+
+        // High Res Earth Upgrade
+        const textureLoader = new THREE.TextureLoader();
+        textureLoader.load(
+          'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg',
+          (tex) => { globeEarth.material.map = tex; globeEarth.material.needsUpdate = true; }
+        );
+        textureLoader.load(
+          'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_specular_2048.jpg',
+          (tex) => {
+            globeEarth.material.specularMap = tex;
+            globeEarth.material.specular = new THREE.Color(0x444444);
+            globeEarth.material.shininess = 25;
+            globeEarth.material.needsUpdate = true;
+          }
+        );
+
+        // FIX #3: Outward glowing atmosphere using a Sprite
+        const canvasGlow = document.createElement('canvas');
+        canvasGlow.width = 512;
+        canvasGlow.height = 512;
+        const ctxGlow = canvasGlow.getContext('2d');
+
+        // Create a perfect radial gradient
+        const glowGrad = ctxGlow.createRadialGradient(256, 256, 160, 256, 256, 256);
+        glowGrad.addColorStop(0, 'rgba(74, 144, 226, 0)');     // Transparent center (behind Earth)
+        glowGrad.addColorStop(0.8, 'rgba(74, 144, 226, 0.6)'); // Strong blue right at the edge
+        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');          // Fades outward into space
+        ctxGlow.fillStyle = glowGrad;
+        ctxGlow.fillRect(0, 0, 512, 512);
+
+        const glowMat = new THREE.SpriteMaterial({
+          map: new THREE.CanvasTexture(canvasGlow),
+          color: 0xffffff,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        const glowSprite = new THREE.Sprite(glowMat);
+        glowSprite.scale.set(2.5, 2.5, 1); // Expand the glow OUTWARD past the sphere
+        globeScene.add(glowSprite);
+
+
+        // ===== 3D PINS =====
+        globePins = [];
+        LOCATIONS.forEach((loc, i) => {
+          const [lat, lon] = LOC_COORDS[i];
+          const [x, y, z] = latLonToXYZ(lat, lon, 1.005);
+
+          const pinGroup = new THREE.Group();
+          const pinHeight = 0.09;
+          const headRadius = 0.022;
+
+          // Stem
+          const stemGeo = new THREE.CylinderGeometry(0.007, 0.003, pinHeight, 8);
+          stemGeo.translate(0, pinHeight / 2, 0);
+
+          // Ball head
+          const headGeo = new THREE.SphereGeometry(headRadius, 12, 12);
+          headGeo.translate(0, pinHeight + headRadius * 0.5, 0);
+
+          const pinMat = new THREE.MeshStandardMaterial({
+            color: 0x666666,
+            roughness: 0.3,
+            metalness: 0.7,
+            emissive: 0x000000,
+            emissiveIntensity: 0
+          });
+
+          const stemMesh = new THREE.Mesh(stemGeo, pinMat);
+          const headMesh = new THREE.Mesh(headGeo, pinMat);
+
+          stemMesh.userData = { locIdx: i };
+          headMesh.userData = { locIdx: i };
+          pinGroup.userData = { locIdx: i };
+
+          pinGroup.add(stemMesh);
+          pinGroup.add(headMesh);
+
+          // Glow beam
+          const beamGeo = new THREE.CylinderGeometry(0.016, 0.008, pinHeight + 0.04, 8);
+          beamGeo.translate(0, (pinHeight + 0.04) / 2, 0);
+          const beamMat = new THREE.MeshBasicMaterial({
+            color: 0xd4a847,
+            transparent: true,
+            opacity: 0.2,
+            side: THREE.DoubleSide
+          });
+          const beam = new THREE.Mesh(beamGeo, beamMat);
+          beam.userData = { locIdx: i };
+          pinGroup.add(beam);
+
+          pinGroup.position.set(x, y, z);
+
+          const normal = new THREE.Vector3(x, y, z).normalize();
+          pinGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+
+          globeEarth.add(pinGroup);
+
+          // Halo ring
+          const ringGeo = new THREE.RingGeometry(0.025, 0.042, 20);
+          ringGeo.rotateX(-Math.PI / 2);
+          const ringMat = new THREE.MeshBasicMaterial({ color: 0xd4a847, transparent: true, opacity: 0, side: THREE.DoubleSide });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.position.set(x, y, z);
+          ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+          globeEarth.add(ring);
+
+          globePins.push({ pinGroup, pinMat, beamMat, ring, locIdx: i });
+        });
+
+        canvas.addEventListener('mousedown', globeOnMouseDown);
+        window.addEventListener('mousemove', globeOnMouseMove);
+        window.addEventListener('mouseup', globeOnMouseUp);
+        canvas.addEventListener('wheel', globeOnWheel, { passive: true });
+        canvas.addEventListener('click', globeOnClick);
+        canvas.addEventListener('touchstart', globeOnTouchStart, { passive: true });
+        canvas.addEventListener('touchmove', globeOnTouchMove, { passive: true });
+        canvas.addEventListener('touchend', globeOnTouchEnd);
+
+        window.addEventListener('resize', () => {
+          const w = window.innerWidth, h = window.innerHeight;
+          globeCamera.aspect = w / h;
+          globeCamera.updateProjectionMatrix();
+          globeRenderer.setSize(w, h);
+        });
+
+        globeRenderLoop();
+      } catch (e) {
+        document.getElementById('globe-hint').textContent = "Map failed to render. " + e.message;
+      }
+    }
+
+    function globeRenderLoop() {
+      globeAnimFrame = requestAnimationFrame(globeRenderLoop);
+      const t = Date.now() * 0.001;
+
+      globeRotX += (globeTargetRotX - globeRotX) * 0.08;
+      globeRotY += (globeTargetRotY - globeRotY) * 0.08;
+      globeZoom += (globeTargetZoom - globeZoom) * 0.1;
+
+      globeEarth.rotation.x = globeRotX;
+      globeEarth.rotation.y = globeRotY;
+      globeCamera.position.z = globeZoom;
+
+      // Pulse & Color the 3D Pins
+      globePins.forEach(({ pinMat, beamMat, ring, locIdx }, i) => {
+        const done = G.completed.includes(locIdx);
+        const current = locIdx === G.level;
+        const phase = Math.sin(t * 2 + i) * 0.5 + 0.5;
+
+        if (done) {
+          pinMat.color.setHex(0x4ade80);
+          pinMat.emissive.setHex(0x228b22);
+          pinMat.emissiveIntensity = 0.5;
+          beamMat.color.setHex(0x4ade80);
+          beamMat.opacity = 0.3;
+          ring.material.color.setHex(0x4ade80);
+          ring.material.opacity = 0.5;
+          ring.scale.setScalar(1);
+        } else if (current) {
+          pinMat.color.setHex(0xd4a847);
+          pinMat.emissive.setHex(0xd4a847);
+          pinMat.emissiveIntensity = 0.4 + phase * 0.6;
+          beamMat.color.setHex(0xd4a847);
+          beamMat.opacity = 0.15 + phase * 0.35;
+          ring.material.color.setHex(0xd4a847);
+          ring.material.opacity = 0.3 + phase * 0.5;
+          ring.scale.setScalar(1 + phase * 0.4);
+        } else {
+          pinMat.color.setHex(0xcccccc);
+          pinMat.emissive.setHex(0x666666);
+          pinMat.emissiveIntensity = 0.6;
+          beamMat.color.setHex(0xaaaaaa);
+          beamMat.opacity = 0.2 + phase * 0.1;
+          ring.material.color.setHex(0xaaaaaa);
+          ring.material.opacity = 0.25;
+          ring.scale.setScalar(1);
+        }
+      });
+
+      if (globeSelectedIdx >= 0) updateTooltipPosition(globeSelectedIdx);
+      globeRenderer.render(globeScene, globeCamera);
+    }
+
+    function stopGlobe() {
+      if (globeAnimFrame) { cancelAnimationFrame(globeAnimFrame); globeAnimFrame = null; }
+    }
+
+    function globeOnMouseDown(e) {
+      globeDragging = true;
+      globeLastX = e.clientX;
+      globeLastY = e.clientY;
+      globeSelectedIdx = -1;
+      document.getElementById('globe-tooltip').style.display = 'none';
+    }
+    function globeOnMouseMove(e) {
+      if (!globeDragging) return;
+      const dx = e.clientX - globeLastX;
+      const dy = e.clientY - globeLastY;
+      globeLastX = e.clientX;
+      globeLastY = e.clientY;
+      globeTargetRotY += dx * 0.006;
+      globeTargetRotX += dy * 0.006;
+      globeTargetRotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, globeTargetRotX));
+    }
+    function globeOnMouseUp() { globeDragging = false; }
+    function globeOnWheel(e) {
+      globeTargetZoom += e.deltaY * 0.002;
+      globeTargetZoom = Math.max(1.4, Math.min(4.5, globeTargetZoom));
+    }
+
+    let touchStartX = 0, touchStartY = 0;
+    function globeOnTouchStart(e) {
+      touchStartX = globeLastX = e.touches[0].clientX;
+      touchStartY = globeLastY = e.touches[0].clientY;
+      globeDragging = true;
+    }
+    function globeOnTouchMove(e) {
+      if (!globeDragging) return;
+      const dx = e.touches[0].clientX - globeLastX;
+      const dy = e.touches[0].clientY - globeLastY;
+      globeLastX = e.touches[0].clientX;
+      globeLastY = e.touches[0].clientY;
+      globeTargetRotY += dx * 0.007;
+      globeTargetRotX += dy * 0.007;
+      globeTargetRotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, globeTargetRotX));
+    }
+    function globeOnTouchEnd(e) {
+      globeDragging = false;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) {
+        globeOnClick({ clientX: e.changedTouches[0].clientX, clientY: e.changedTouches[0].clientY });
+      }
+    }
+
+    function globeOnClick(e) {
+      if (globeDragging) return;
+      const THREE = window.THREE;
+      const canvas = document.getElementById('globe-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, globeCamera);
+
+      const pinGroups = globePins.map(p => p.pinGroup);
+      const hits = raycaster.intersectObjects(pinGroups, true);
+
+      if (hits.length > 0) {
+        let hitObj = hits[0].object;
+        const idx = hitObj.userData.locIdx !== undefined ? hitObj.userData.locIdx : hitObj.parent.userData.locIdx;
+        globeSelectedIdx = idx;
+        showGlobeTooltip(idx, e.clientX, e.clientY);
+      } else {
+        globeSelectedIdx = -1;
+        document.getElementById('globe-tooltip').style.display = 'none';
+      }
+    }
+
+    function showGlobeTooltip(locIdx, cx, cy) {
+      const loc = LOCATIONS[locIdx];
+      const done = G.completed.includes(locIdx);
+      const tt = document.getElementById('globe-tooltip');
+
+      document.getElementById('tt-name').textContent = loc.name;
+      document.getElementById('tt-country').textContent = loc.country;
+
+      const status = document.getElementById('tt-status');
+      if (done) { status.textContent = '✓ Completed'; status.className = 'tt-status done'; }
+      else { status.textContent = '◉ Available'; status.className = 'tt-status current'; }
+
+      const btn = document.getElementById('tt-btn');
+      btn.textContent = done ? 'Play Again →' : 'Explore →';
+      btn.disabled = false;
+
+      tt.style.display = 'block';
+      tt.style.left = cx + 'px';
+      tt.style.top = cy + 'px';
+    }
+
+    function updateTooltipPosition(locIdx) {
+      const THREE = window.THREE;
+      const canvas = document.getElementById('globe-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const [lat, lon] = LOC_COORDS[locIdx];
+      const [x, y, z] = latLonToXYZ(lat, lon, 1.03);
+      const v = new THREE.Vector3(x, y, z).applyEuler(globeEarth.rotation);
+      v.project(globeCamera);
+
+      if (v.z > 1) {
+        document.getElementById('globe-tooltip').style.display = 'none';
+        return;
+      }
+
+      const sx = (v.x * 0.5 + 0.5) * rect.width + rect.left;
+      const sy = (-v.y * 0.5 + 0.5) * rect.height + rect.top;
+      const tt = document.getElementById('globe-tooltip');
+      tt.style.left = sx + 'px';
+      tt.style.top = sy + 'px';
+    }
+
+    function globeSelectCurrent() {
+      if (globeSelectedIdx < 0) return;
+      const locIdx = globeSelectedIdx;
+      document.getElementById('globe-tooltip').style.display = 'none';
+      stopGlobe();
+      startLevel(locIdx);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       ARRIVAL
+    ════════════════════════════════════════════════════════ */
+    function startLevel(idx) {
+      G.level = idx;
+      G.factIndex = 0;
+      G.qIndex = 0;
+      G.answers = [];
+      G.score = 0;
+      G.answered = false;
+      const loc = LOCATIONS[idx];
+
+      const img = document.getElementById('arrival-img');
+      const ph = document.getElementById('arrival-placeholder');
+      img.style.display = 'none';
+      ph.style.display = 'flex';
+      img.src = loc.photo;
+
+      document.getElementById('arrival-name').textContent = loc.name;
+      document.getElementById('arrival-country').textContent = loc.country;
+      document.getElementById('arrival-num').textContent = `DESTINATION ${idx + 1} OF ${LOCATIONS.length}`;
+      document.getElementById('arrival-intro').textContent = loc.intro;
+
+      showScreen('s-arrival');
+    }
+
+    /* ════════════════════════════════════════════════════════
+       FACTS
+    ════════════════════════════════════════════════════════ */
+    function showFacts() {
+      renderFacts();
+      showScreen('s-facts');
+    }
+
+    function renderFacts() {
+      const loc = LOCATIONS[G.level];
+      const fi = G.factIndex;
+      const n = loc.facts.length;
+
+      const img = document.getElementById('facts-img');
+      const ph = document.getElementById('facts-placeholder');
+      if (img.src !== loc.photo) {
+        img.style.display = 'none';
+        ph.style.display = 'flex';
+        img.src = loc.photo;
+      }
+
+      document.getElementById('facts-loc-name').textContent = loc.name.toUpperCase();
+      document.getElementById('fact-num-badge').textContent = fi + 1;
+      document.getElementById('fact-of').textContent = `of ${n} facts`;
+      document.getElementById('fact-text').textContent = loc.facts[fi];
+
+      const dots = document.getElementById('fact-dots');
+      dots.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('div');
+        d.className = `fact-dot ${i === fi ? 'active' : i < fi ? 'visited' : ''}`;
+        d.onclick = () => { G.factIndex = i; renderFacts(); };
+        dots.appendChild(d);
+      }
+
+      document.getElementById('fact-progress-fill').style.width = `${((fi + 1) / n) * 100}%`;
+
+      const prevBtn = document.getElementById('fact-prev-btn');
+      const nextBtn = document.getElementById('fact-next-btn');
+      const hint = document.getElementById('fact-hint');
+
+      prevBtn.style.visibility = fi > 0 ? 'visible' : 'hidden';
+
+      if (fi === n - 1) {
+        nextBtn.textContent = 'Take Quiz →';
+        nextBtn.onclick = startQuiz;
+        hint.textContent = '';
+      } else {
+        nextBtn.textContent = 'Next →';
+        nextBtn.onclick = nextFact;
+        hint.textContent = '← → arrow keys';
+      }
+    }
+
+    function prevFact() { if (G.factIndex > 0) { G.factIndex--; renderFacts(); } }
+    function nextFact() {
+      const n = LOCATIONS[G.level].facts.length;
+      if (G.factIndex < n - 1) { G.factIndex++; renderFacts(); }
+      else startQuiz();
+    }
+
+    /* ════════════════════════════════════════════════════════
+       QUIZ
+    ════════════════════════════════════════════════════════ */
+    function startQuiz() {
+      G.qIndex = 0;
+      G.answers = [];
+      G.score = 0;
+      G.answered = false;
+      G.streak = 0;
+      G.bestStreak = 0;
+      G.quizXP = 0;
+      G.xpPerQuestion = [];
+      playSound('click');
+      renderQuiz();
+      showScreen('s-quiz');
+    }
+
+    function startQuizTimer() {
+      clearInterval(G.timerInterval);
+      if (!SETTINGS.timer) {
+        document.getElementById('quiz-timer-wrap').style.display = 'none';
+        return;
+      }
+      document.getElementById('quiz-timer-wrap').style.display = 'flex';
+      G.timerRemaining = TIMER_DURATION;
+      const fill = document.getElementById('quiz-timer-fill');
+      const text = document.getElementById('quiz-timer-text');
+      fill.style.width = '100%';
+      fill.classList.remove('danger');
+      text.classList.remove('danger');
+      text.textContent = TIMER_DURATION;
+
+      G.timerInterval = setInterval(() => {
+        G.timerRemaining -= 0.1;
+        if (G.timerRemaining <= 0) {
+          G.timerRemaining = 0;
+          clearInterval(G.timerInterval);
+          fill.style.width = '0%';
+          text.textContent = '0';
+          if (!G.answered) {
+            playSound('timeout');
+            submitAnswer(-1); // timeout = wrong
+          }
+          return;
+        }
+        const pct = (G.timerRemaining / TIMER_DURATION) * 100;
+        fill.style.width = pct + '%';
+        text.textContent = Math.ceil(G.timerRemaining);
+        if (G.timerRemaining <= 5) {
+          fill.classList.add('danger');
+          text.classList.add('danger');
+          if (Math.ceil(G.timerRemaining) !== Math.ceil(G.timerRemaining + 0.1)) {
+            playSound('tick');
+          }
+        }
+      }, 100);
+    }
+
+    function renderQuiz() {
+      const loc = LOCATIONS[G.level];
+      const qi = G.qIndex;
+      const q = loc.questions[qi];
+
+      const img = document.getElementById('quiz-img');
+      const ph = document.getElementById('quiz-placeholder');
+      if (img.src !== loc.photo) {
+        img.style.display = 'none';
+        ph.style.display = 'flex';
+        img.src = loc.photo;
+      }
+      document.getElementById('quiz-photo-label').textContent = loc.name;
+
+      document.getElementById('quiz-loc-name').textContent = `QUIZ — ${loc.name.toUpperCase()}`;
+      document.getElementById('quiz-q-num').textContent = `Question ${qi + 1} of ${TOTAL_Q}`;
+      document.getElementById('quiz-question').textContent = q.q;
+
+      const pips = document.getElementById('quiz-pips');
+      pips.innerHTML = '';
+      for (let i = 0; i < TOTAL_Q; i++) {
+        const p = document.createElement('div');
+        const done = i < qi;
+        const curr = i === qi;
+        p.className = `quiz-pip ${done ? 'done' : curr ? 'current' : ''}`;
+        p.textContent = done ? '✓' : i + 1;
+        pips.appendChild(p);
+      }
+
+      const box = document.getElementById('choices');
+      box.innerHTML = '';
+      q.choices.forEach((c, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-letter">${String.fromCharCode(65 + i)}</span><span>${c}</span>`;
+        btn.onclick = () => submitAnswer(i);
+        box.appendChild(btn);
+      });
+
+      document.getElementById('quiz-feedback').textContent = '';
+      document.getElementById('quiz-feedback').className = 'quiz-feedback';
+      document.getElementById('quiz-next-btn').style.display = 'none';
+      G.answered = false;
+      startQuizTimer();
+    }
+
+    function submitAnswer(i) {
+      if (G.answered) return;
+      G.answered = true;
+      clearInterval(G.timerInterval);
+      G.answers.push(i);
+      const q = LOCATIONS[G.level].questions[G.qIndex];
+      const correct = q.answer;
+      const isCorrect = i === correct;
+      let qXP = 0;
+
+      if (isCorrect) {
+        G.score++;
+        G.streak++;
+        if (G.streak > G.bestStreak) G.bestStreak = G.streak;
+        qXP = XP_PER_CORRECT;
+        if (SETTINGS.timer) qXP += Math.floor(G.timerRemaining * XP_SPEED_MULTIPLIER);
+        if (G.streak === 3) { qXP += 5; showToast('🔥', '3-Answer Streak! +5 bonus XP', 'streak'); }
+        if (G.streak === 5) { qXP += 15; showToast('🔥🔥', '5-Answer Streak! +15 bonus XP', 'streak'); }
+        G.quizXP += qXP;
+        playSound('correct');
+      } else {
+        G.streak = 0;
+        playSound(i === -1 ? 'timeout' : 'wrong');
+      }
+      G.xpPerQuestion.push(qXP);
+
+      const btns = document.querySelectorAll('.choice-btn');
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correct) b.classList.add('correct');
+        else if (idx === i && i >= 0) b.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      if (i === -1) {
+        fb.textContent = `⏱  Time's up! Answer: ${q.choices[correct]}`;
+        fb.className = 'quiz-feedback wrong';
+      } else if (isCorrect) {
+        fb.textContent = `✓  Correct!${qXP > 0 ? ' +' + qXP + ' XP' : ''}`;
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = `✗  Correct answer: ${q.choices[correct]}`;
+        fb.className = 'quiz-feedback wrong';
+      }
+
+      document.getElementById('quiz-next-btn').style.display = 'inline-block';
+      document.getElementById('quiz-next-btn').textContent =
+        G.qIndex + 1 < TOTAL_Q ? 'Next →' : 'See Results →';
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      G.qIndex++;
+      if (G.qIndex >= TOTAL_Q) showResult();
+      else renderQuiz();
+    }
+
+    /* ════════════════════════════════════════════════════════
+       RESULT (Enhanced with answer explanations + XP)
+    ════════════════════════════════════════════════════════ */
+    function showResult() {
+      clearInterval(G.timerInterval);
+      const loc = LOCATIONS[G.level];
+      const score = G.score;
+      const passed = score >= PASS_SCORE;
+
+      const img = document.getElementById('result-img');
+      const ph = document.getElementById('result-placeholder');
+      img.style.display = 'none';
+      ph.style.display = 'flex';
+      img.src = loc.photo;
+
+      document.getElementById('result-name').textContent = loc.name;
+      document.getElementById('result-verdict').textContent = passed ? '🎉 Quest Complete!' : '😔 Not Quite…';
+      document.getElementById('result-verdict').style.color = passed ? 'var(--green-lit)' : 'var(--red-lit)';
+
+      if (passed) { playSound('levelup'); showToast('✅', `${loc.name} completed!`, 'success'); }
+
+      // Stars
+      const starsRow = document.getElementById('stars-row');
+      starsRow.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const s = document.createElement('span');
+        s.className = `star ${i < score ? 'lit' : 'dim'}`;
+        s.textContent = '★';
+        starsRow.appendChild(s);
+      }
+
+      // Animated score counter
+      const scoreBig = document.getElementById('score-big');
+      scoreBig.textContent = '0 / ' + TOTAL_Q;
+      let animCount = 0;
+      const scoreAnim = setInterval(() => {
+        animCount++;
+        scoreBig.textContent = `${animCount} / ${TOTAL_Q}`;
+        if (animCount >= score) clearInterval(scoreAnim);
+      }, 200);
+
+      // XP display
+      const xpEl = document.getElementById('result-xp-total');
+      if (G.quizXP > 0) {
+        xpEl.innerHTML = `⚡ +${G.quizXP} XP earned`;
+        xpEl.style.display = 'flex';
+        showToast('⚡', `+${G.quizXP} XP earned`, 'xp');
+      } else {
+        xpEl.style.display = 'none';
+      }
+
+      // Streak
+      const streakEl = document.getElementById('result-streak');
+      if (G.bestStreak >= 3) {
+        streakEl.textContent = `🔥 Best streak: ${G.bestStreak} in a row`;
+        streakEl.style.display = 'block';
+      } else {
+        streakEl.style.display = 'none';
+      }
+
+      document.getElementById('result-msg').textContent = passed
+        ? 'Excellent work, explorer! You may continue your journey.'
+        : `You need ${PASS_SCORE} correct answers to advance. Study the facts and try again!`;
+
+      // Enhanced review with answer explanations
+      const review = document.getElementById('result-review');
+      review.innerHTML = '';
+      review.style.gridTemplateColumns = '1fr'; // single column for detailed view
+      G.answers.forEach((ans, i) => {
+        const q = loc.questions[i];
+        const ok = ans === q.answer;
+        const div = document.createElement('div');
+        div.className = 'review-item-enhanced';
+
+        let html = `<div class="review-q-row"><span class="review-mark ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span><span class="review-q">${q.q}</span></div>`;
+        if (!ok) {
+          html += `<div class="review-answer-detail">`;
+          if (ans === -1) {
+            html += `<span class="your-answer">⏱ Time expired</span>`;
+          } else {
+            html += `Your answer: <span class="your-answer">${q.choices[ans]}</span>`;
+          }
+          html += `<br>Correct: <span class="correct-answer">${q.choices[q.answer]}</span></div>`;
+        }
+        if (G.xpPerQuestion[i] > 0) {
+          html += `<div class="review-xp">+${G.xpPerQuestion[i]} XP</div>`;
+        }
+        div.innerHTML = html;
+        review.appendChild(div);
+      });
+
+      const btn = document.getElementById('result-btn');
+      if (passed) {
+        const isLast = G.level + 1 >= LOCATIONS.length;
+        btn.textContent = isLast ? 'See Final Score →' : 'Next Destination →';
+      } else {
+        btn.textContent = 'Retry Level';
+      }
+
+      showScreen('s-result');
+    }
+
+    function resultAction() {
+      playSound('click');
+      if (G.score >= PASS_SCORE) goNextLevel();
+      else startLevel(G.level);
+    }
+
+    function goNextLevel() {
+      if (!G.completed.includes(G.level)) {
+        G.completed.push(G.level);
+        showToast('🗺️', 'New destination unlocked!', 'success');
+      }
+      G.totalScore += G.score;
+      G.totalXP += G.quizXP;
+      saveGame();
+      const next = G.level + 1;
+      if (next >= LOCATIONS.length) { showWin(); } else { G.level = next; startTravel(); }
+    }
+
+    /* ════════════════════════════════════════════════════════
+       TRAVEL TRANSITION
+    ════════════════════════════════════════════════════════ */
+    function startTravel() {
+      playSound('travel');
+      document.getElementById('travel-dest').textContent = LOCATIONS[G.level].name;
+      G.travelPct = 0;
+      showScreen('s-travel');
+      clearInterval(G.travelTimer);
+      G.travelTimer = setInterval(() => {
+        G.travelPct += 100 / 180;
+        document.getElementById('travel-bar-fill').style.width = Math.min(G.travelPct, 100) + '%';
+        if (G.travelPct >= 100) {
+          clearInterval(G.travelTimer);
+          startLevel(G.level);
+        }
+      }, 1000 / 60);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       WIN
+    ════════════════════════════════════════════════════════ */
+    function showWin() {
+      if (!G.completed.includes(G.level)) G.completed.push(G.level);
+      G.totalXP += G.quizXP;
+      const total = G.totalScore;
+      const max = LOCATIONS.length * TOTAL_Q;
+      const pct = total / max * 100;
+      const grade = pct >= 90 ? 'Grand Master Explorer 🌟'
+        : pct >= 75 ? 'Expert Adventurer ✨'
+          : pct >= 60 ? 'Seasoned Traveller 🗺️'
+            : 'Curious Explorer 🔍';
+
+      document.getElementById('win-score').textContent = `${total} / ${max} (${G.totalXP} XP)`;
+      document.getElementById('win-grade').textContent = grade;
+      saveGame();
+      playSound('levelup');
+      showScreen('s-win');
+      startConfetti();
+    }
+
+    function resetGame() {
+      clearInterval(G.travelTimer);
+      clearInterval(G.timerInterval);
+      stopConfetti();
+      G = {
+        level: 0, completed: [], factIndex: 0, qIndex: 0, answers: [],
+        score: 0, answered: false, totalScore: 0, travelTimer: null, travelPct: 0,
+        totalXP: 0, quizXP: 0, streak: 0, bestStreak: 0,
+        timerInterval: null, timerRemaining: TIMER_DURATION, xpPerQuestion: [],
+      };
+      saveGame();
+      updateMenuProgress();
+      showScreen('s-menu');
+    }
+
+    /* ════════════════════════════════════════════════════════
+       CONFETTI
+    ════════════════════════════════════════════════════════ */
+    let confettiAnim = null;
+    const COLORS = ['#d4a847', '#e8c96a', '#7fe0a8', '#f0a0a0', '#f0e8d4', '#c8b888'];
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const pieces = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        r: Math.random() * 6 + 3,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        vx: (Math.random() - 0.5) * 2,
+        vy: Math.random() * 2 + 1.5,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 4,
+      }));
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+        });
+        confettiAnim = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiAnim);
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       KEYBOARD NAVIGATION
+    ════════════════════════════════════════════════════════ */
+    document.addEventListener('keydown', e => {
+      const active = document.querySelector('.screen.active')?.id;
+      if (active === 's-facts') {
+        if (e.key === 'ArrowRight') nextFact();
+        if (e.key === 'ArrowLeft') prevFact();
+      }
+      if (e.key === 'Escape') {
+        if (['s-arrival', 's-facts', 's-quiz', 's-result'].includes(active)) {
+          clearInterval(G.timerInterval);
+          showScreen('s-menu');
+        }
+      }
+    });
+
+    /* ════════════════════════════════════════════════════════
+       MAP & MENU INIT
+    ════════════════════════════════════════════════════════ */
+    const _origShow = showScreen;
+    window.showScreen = function (id) {
+      if (document.querySelector('.screen.active')?.id === 's-map' && id !== 's-map') { stopGlobe(); }
+      if (id === 's-menu') updateMenuProgress();
+      _origShow(id);
+      if (id === 's-map') {
+        requestAnimationFrame(() => {
+          if (!globeInited) {
+            initGlobe();
+          } else {
+            if (!globeAnimFrame) globeRenderLoop();
+            const hint = document.getElementById('globe-hint');
+            hint.style.animation = 'none';
+            void hint.offsetWidth;
+            hint.style.animation = 'fadeHint 4s ease forwards';
+          }
+        });
+      }
+    };
+
+    // ── LOAD SAVED GAME & SETTINGS ON STARTUP ──
+    loadGame();
+    loadSettings();
+    updateMenuProgress();
+  </script>
+</body>
+
+</html>
